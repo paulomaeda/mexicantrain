@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
+<title>Trem Mexicano Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===================== LOBBY ===================== -->
+<div id="screen-lobby" class="screen">
+  <div class="lobby-card">
+    <h1 class="brand">🚂 Trem Mexicano</h1>
+    <p class="subtitle">Dominó com os amigos, direto do navegador.</p>
+
+    <label class="field">
+      <span>Seu nome</span>
+      <input id="input-name" maxlength="18" placeholder="Ex: Paulo" />
+    </label>
+
+    <div class="lobby-actions">
+      <button id="btn-create" class="btn btn-accent">Criar sala</button>
+      <div class="divider"><span>ou</span></div>
+      <label class="field">
+        <span>Código da sala</span>
+        <input id="input-code" maxlength="4" placeholder="Ex: 7K2P" style="text-transform:uppercase" />
+      </label>
+      <button id="btn-join" class="btn btn-outline">Entrar na sala</button>
+    </div>
+
+    <p id="lobby-error" class="error-text"></p>
+  </div>
+</div>
+
+<!-- ===================== SALA DE ESPERA ===================== -->
+<div id="screen-waiting" class="screen hidden">
+  <div class="lobby-card">
+    <h2 class="brand-sm">Sala <span id="waiting-code" class="code-pill"></span></h2>
+    <p class="subtitle">Aguardando jogadores… (2 a 8)</p>
+    <ul id="waiting-players" class="waiting-list"></ul>
+    <button id="btn-start" class="btn btn-accent">Iniciar partida</button>
+    <p class="hint">Só o dono da sala pode iniciar. Compartilhe o código acima com os amigos.</p>
+  </div>
+</div>
+
+<!-- ===================== JOGO ===================== -->
+<div id="screen-game" class="screen hidden">
+
+  <header class="banner">
+    <div class="banner-scallop"></div>
+    <div class="banner-content">
+      <div class="banner-left">
+        <span class="code-pill" id="game-code"></span>
+        <span class="banner-round">Rodada <strong id="round-value">12</strong> · Engine <strong id="engine-value">12-12</strong></span>
+      </div>
+      <div class="banner-center" id="turn-indicator">—</div>
+      <div class="banner-right">
+        <span class="boneyard-chip">🁢 Monte: <strong id="boneyard-count">0</strong></span>
+        <label class="zoom-control">
+          🔍<input type="range" id="zoom-slider" min="60" max="140" value="100" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <div id="double-demand-banner" class="double-banner hidden"></div>
+
+  <main id="trains-board" class="trains-board"></main>
+
+  <div id="action-bar" class="action-bar">
+    <span id="action-hint" class="action-hint">Aguardando…</span>
+    <div class="action-buttons">
+      <button id="btn-draw" class="btn btn-accent" disabled>Comprar peça</button>
+      <button id="btn-pass" class="btn btn-outline" disabled>Passar (trem público)</button>
+    </div>
+  </div>
+
+  <div id="hand-tray" class="hand-tray"></div>
+</div>
+
+<!-- ===================== MODAL FIM DE RODADA/JOGO ===================== -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal-card">
+    <h2 id="modal-title">Fim de rodada</h2>
+    <table class="score-table">
+      <thead><tr><th>Jogador</th><th>Rodada</th><th>Total</th></tr></thead>
+      <tbody id="score-tbody"></tbody>
+    </table>
+    <button id="btn-next-round" class="btn btn-accent">Próxima rodada</button>
+    <p id="modal-hint" class="hint"></p>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="client.js"></script>
+</body>
+</html>
