@@ -84,11 +84,49 @@
   });
 
   // ---------- Renderização ----------
-  function tileHTML(tile, { openEndSide = null, small = false, engine = false } = {}) {
-    const [a, b] = [tile.a, tile.b];
-    const engineClass = engine ? ' engine-tile' : '';
-    return `<div class="tile${engineClass}" data-tile-id="${tile.id}">
-      <div class="half">${a}</div><div class="half${openEndSide === 'b' ? ' open' : ''}">${b}</div>
+
+  // Uma cor por valor (0-12), como nos jogos físicos de bolinhas coloridas.
+  const PIP_COLORS = {
+    0: '#c9c2a8', 1: '#ffffff', 2: '#1a1a1a', 3: '#2f6fed', 4: '#d63447',
+    5: '#2fae66', 6: '#e8a33d', 7: '#f4d35e', 8: '#3fb6ae', 9: '#9b59b6',
+    10: '#e67e22', 11: '#16a085', 12: '#c4472a',
+  };
+  const PIP_STROKE = { 0: '#00000022', 1: '#00000055' }; // contorno p/ cores claras
+
+  // Layout clássico de pips num bloco 2 colunas x 3 linhas (dominó tradicional)
+  function blockDots(count, ys, xs) {
+    const [xL, xC, xR] = xs;
+    const [yT, yM, yB] = ys;
+    const TL = [xL, yT], TR = [xR, yT], ML = [xL, yM], MR = [xR, yM],
+      BL = [xL, yB], BR = [xR, yB], CENTER = [xC, yM];
+    const templates = {
+      0: [], 1: [CENTER], 2: [TL, BR], 3: [TL, CENTER, BR],
+      4: [TL, TR, BL, BR], 5: [TL, TR, CENTER, BL, BR], 6: [TL, TR, ML, MR, BL, BR],
+    };
+    return templates[count] || [];
+  }
+
+  function pipPositions(value) {
+    const xs = [28, 50, 72];
+    if (value <= 6) return blockDots(value, [25, 75, 125], xs);
+    return [
+      ...blockDots(6, [15, 42, 70], xs),
+      ...blockDots(value - 6, [80, 107, 135], xs),
+    ];
+  }
+
+  function halfSVG(value) {
+    const color = PIP_COLORS[value] || '#888';
+    const stroke = PIP_STROKE[value] || 'none';
+    const dots = pipPositions(value)
+      .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="${color}" ${stroke !== 'none' ? `stroke="${stroke}" stroke-width="3"` : ''}/>`)
+      .join('');
+    return `<svg viewBox="0 0 100 150" title="${value}">${dots}</svg>`;
+  }
+
+  function tileHTML(tile, { openEndSide = null } = {}) {
+    return `<div class="tile" data-tile-id="${tile.id}">
+      <div class="half">${halfSVG(tile.a)}</div><div class="half${openEndSide === 'b' ? ' open' : ''}">${halfSVG(tile.b)}</div>
     </div>`;
   }
 
@@ -115,10 +153,9 @@
 
     const tilesHTML = train.tiles.length
       ? train.tiles.map((t, i) => {
-          const [x, y] = t.id.split('_').map(Number);
           const displayA = t.matched, displayB = t.openEnd;
           const isLast = i === train.tiles.length - 1;
-          return `<div class="tile${isLast ? ' open-end' : ''}"><div class="half">${displayA}</div><div class="half">${displayB}</div></div>`;
+          return `<div class="tile${isLast ? ' open-end' : ''}"><div class="half">${halfSVG(displayA)}</div><div class="half">${halfSVG(displayB)}</div></div>`;
         }).join('')
       : `<span class="empty-lane-hint">Vazio — precisa começar com ${state.engineValue}</span>`;
 
@@ -211,7 +248,7 @@
       const canPlay = state.myValidMoves.some((m) => m.tileId === t.id);
       const isSelected = selectedTileId === t.id;
       return `<div class="tile hand-tile${isSelected ? ' selected' : ''}" data-tile-id="${t.id}" style="${canPlay ? '' : 'opacity:.55'}">
-        <div class="half">${t.a}</div><div class="half">${t.b}</div>
+        <div class="half">${halfSVG(t.a)}</div><div class="half">${halfSVG(t.b)}</div>
       </div>`;
     }).join('');
     document.querySelectorAll('.hand-tile').forEach((tileEl) => {

@@ -202,11 +202,11 @@ html, body {
   overflow: hidden;
 }
 .tile .half {
-  width: 22px; height: 34px;
+  width: 26px; height: 40px;
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-mono); font-weight: 700; font-size: .85rem;
-  color: var(--tile-pip);
+  padding: 2px;
 }
+.tile .half svg { width: 100%; height: 100%; }
 .tile .half + .half { border-left: 2px solid #0003; }
 .tile.open-end .half:last-child { background: rgba(63,182,174,.3); }
 .tile.engine-tile { border-color: var(--marigold); }
@@ -239,7 +239,7 @@ html, body {
 }
 .hand-tile:hover { transform: translateY(-4px); }
 .hand-tile.selected { transform: translateY(-10px); box-shadow: 0 6px 16px rgba(232,163,61,.5); }
-.hand-tile .half { width: 26px; height: 40px; font-size: 1rem; }
+.hand-tile .half { width: 30px; height: 46px; }
 
 /* ---------- Modal ---------- */
 .modal-overlay {
