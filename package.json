@@ -1,0 +1,13 @@
+{
+  "name": "mexican-train-online",
+  "version": "1.0.0",
+  "description": "Dominó Mexicano multiplayer em tempo real (protótipo)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
